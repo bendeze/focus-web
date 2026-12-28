@@ -11,6 +11,7 @@ class Task(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     user_id: uuid.UUID = Field(foreign_key="users.id", index=True, nullable=False)
     project_id: Optional[uuid.UUID] = Field(default=None, foreign_key="projects.id", index=True, nullable=True)
+    parent_task_id: Optional[uuid.UUID] = Field(default=None, foreign_key="tasks.id", index=True, nullable=True)
     title: str = Field(index=True, nullable=False)
     description: Optional[str] = Field(default=None, nullable=True)
     status: str = Field(default="todo", index=True, nullable=False)  # todo, in_progress, paused, completed, cancelled
@@ -53,6 +54,7 @@ class TaskUpdate(SQLModel):
     title: Optional[str] = None
     description: Optional[str] = None
     project_id: Optional[uuid.UUID] = None
+    parent_task_id: Optional[uuid.UUID] = None
     status: Optional[str] = None
     priority: Optional[str] = None
     estimated_minutes: Optional[int] = None
@@ -81,6 +83,7 @@ class TaskResponse(SQLModel):
     id: uuid.UUID
     user_id: uuid.UUID
     project_id: Optional[uuid.UUID] = None
+    parent_task_id: Optional[uuid.UUID] = None
     title: str
     description: Optional[str] = None
     status: str

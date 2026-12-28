@@ -7,3 +7,4 @@ export * from './WorkspaceTasksTable';
 export * from './ProjectPicker';
 export * from './TaskDetailSidebar';
 export * from './EditTaskModal';
+export * from './KanbanBoard';

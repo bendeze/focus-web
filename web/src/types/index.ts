@@ -132,4 +132,4 @@ export interface ToastMessage {
   message: string;
 }
 
-export type ActiveTab = 'landing' | 'dashboard' | 'focus' | 'tasks' | 'projects' | 'analytics' | 'settings' | 'admin';
+export type ActiveTab = 'landing' | 'dashboard' | 'focus' | 'tasks' | 'projects' | 'analytics' | 'settings' | 'admin' | 'kanban';

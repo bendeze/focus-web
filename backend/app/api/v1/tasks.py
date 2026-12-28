@@ -120,11 +120,26 @@ def create_task(
                 detail="Project not found"
             )
 
+    # If parent_task_id is specified, verify ownership and that it belongs to same project
+    if task_in.parent_task_id is not None:
+        parent_task = db.get(Task, task_in.parent_task_id)
+        if not parent_task or parent_task.user_id != current_user.id or parent_task.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Parent task not found"
+            )
+        if task_in.project_id is not None and parent_task.project_id != task_in.project_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Parent task must belong to the same project"
+            )
+
     now = datetime.now(timezone.utc)
     task = Task(
         id=parsed_id or uuid.uuid4(),
         user_id=current_user.id,
         project_id=task_in.project_id,
+        parent_task_id=task_in.parent_task_id,
         title=task_in.title,
         description=task_in.description,
         status="todo",
@@ -151,6 +166,7 @@ def list_tasks(
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
     project_id: Optional[uuid.UUID] = Query(None, description="Filter by project ID"),
+    parent_task_id: Optional[uuid.UUID] = Query(None, description="Filter by parent task ID"),
     standalone: Optional[bool] = Query(None, description="Filter only standalone tasks without project"),
     status: Optional[str] = Query(None, description="Filter by status: todo, in_progress, paused, completed, cancelled"),
     priority: Optional[str] = Query(None, description="Filter by priority: low, medium, high, urgent"),
@@ -174,6 +190,9 @@ def list_tasks(
         query = query.where(Task.project_id == project_id)
     elif standalone is True:
         query = query.where(Task.project_id == None) # noqa: E711
+
+    if parent_task_id is not None:
+        query = query.where(Task.parent_task_id == parent_task_id)
 
     if status:
         query = query.where(Task.status == status)
@@ -253,6 +272,26 @@ def update_task(
         )
 
     # Check project ownership if moving to another project
+    if task_update.project_id is not None:
+        project = db.get(Project, task_update.project_id)
+        if not project or project.user_id != current_user.id or project.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Target project not found"
+            )
+        task.project_id = task_update.project_id
+
+    # Handle parent_task_id change
+    if task_update.parent_task_id is not None:
+        # If setting a new parent, verify it belongs to same project or is null
+        if task_update.project_id is not None:
+            new_parent = db.get(Task, task_update.parent_task_id)
+            if not new_parent or new_parent.user_id != current_user.id or new_parent.is_deleted or new_parent.project_id != task_update.project_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Parent task must belong to the same project or be null"
+                )
+
     if task_update.project_id is not None:
         project = db.get(Project, task_update.project_id)
         if not project or project.user_id != current_user.id or project.is_deleted:

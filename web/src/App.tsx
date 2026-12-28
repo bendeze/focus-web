@@ -243,11 +243,12 @@ export const App: React.FC = () => {
             projects={projects}
             onRefresh={refreshAllData}
             onOpenAuth={() => setIsAuthOpen(true)}
+          />)
+
+        {activeTab === 'kanban' && (
+          <KanbanBoard />
+        )}
           />
         )}
       </main>
-    </div>
-  );
-};
-
 export default App;

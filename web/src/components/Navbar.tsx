@@ -70,8 +70,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent backdrop-blur-md text-white py-5 px-8 md:px-14 flex items-center justify-between select-none border-b border-transparent dark:border-zinc-900/50 transition-colors duration-300">
       
-      {/* 1. Left: User Avatar */}
-      <div className="flex items-center">
+      {/* 1. Left: User Avatar & App Name */}
+      <div className="flex items-center gap-3">
         {user ? (
           <div className="flex items-center gap-2">
             <button
@@ -112,6 +112,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
         )}
+
+        <button
+          onClick={() => {
+            setActiveTab('landing');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="font-mono font-bold text-xs sm:text-[16px] uppercase tracking-[0.2em] text-white dark:text-white light:text-black hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+          title="Return to Home"
+        >
+          focus
+        </button>
       </div>
 
       {/* 2. Center: Tasks | Focus | Projects | (Admin if privileged) */}
